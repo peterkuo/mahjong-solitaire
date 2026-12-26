@@ -57,3 +57,11 @@ node ../webapp-kit/tools/stability-smoke.mjs mahjong-solitaire
 - **下一步**：
   1. 由「GH 發布員」單線建倉、推送、啟用 Pages 與登記公開清單 `webApps`。
   2. Beta 轉正前補齊全 18 語系 `GAME_I18N` 並執行 5 角色黑盒假人驗貨。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T17:27:37.488Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/mahjong-solitaire（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/mahjong-solitaire/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs mahjong-solitaire --sync --queue` 投遞至 `webApps` 待合批收錄。
