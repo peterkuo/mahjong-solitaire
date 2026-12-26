@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f1eee4">
+  <meta name="description" content="Mahjong Solitaire — large, high-contrast 3D tiles, six classic layouts, guaranteed solvable shuffles, and zero ads. 100% offline-ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mahjong Solitaire">
+  <meta property="og:description" content="Large, high-contrast 3D Mahjong Solitaire with guaranteed solvable deals, six classic layouts, and zero ads.">
+  <title>Mahjong Solitaire</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./tiles.js"></script>
+  <script defer src="./layouts.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body data-theme="jade">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle">Mahjong Solitaire</strong>
+        <span class="version-group" dir="ltr">
+          <small id="version"></small><small class="beta-tag"> · Beta</small><small class="byline"> by TaiOne</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggle" type="button" class="icon-btn" aria-label="Toggle sound" aria-pressed="true"></button>
+        <button id="zoomToggle" type="button" class="icon-btn" aria-label="Toggle zoom" aria-pressed="false"></button>
+        <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="status-strip" role="region" aria-label="Game status">
+      <label class="layout-wrap">
+        <span class="sr-only" id="layoutLabel">Layout</span>
+        <select id="layoutSelect" aria-label="Layout"></select>
+      </label>
+      <div class="stats-inline" dir="ltr">
+        <span class="stat-pill"><span id="leftLabel" class="stat-k">Left</span><b id="statLeft">144</b></span>
+        <span class="stat-pill"><span id="pairsLabel" class="stat-k">Pairs</span><b id="statPairs">0</b></span>
+        <span class="stat-pill"><span id="timeLabel" class="stat-k">Time</span><b id="statTime">00:00</b></span>
+      </div>
+    </div>
+
+    <main class="board-stage" id="boardStage" aria-label="Mahjong board">
+      <div class="board-scroller" id="boardScroller">
+        <svg id="boardSvg" class="board-svg" role="img" aria-label="Mahjong Solitaire board" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="deadlockBanner" class="deadlock-banner" role="status" aria-live="polite" hidden>
+        <span id="deadlockText">No matching pairs left.</span>
+        <button id="deadlockShuffleBtn" type="button" class="banner-btn">Shuffle</button>
+      </div>
+      <div id="errorEscape" class="error-escape" role="alert" hidden>
+        <span id="errorEscapeText">Something went wrong.</span>
+        <button id="errorRecoverBtn" type="button" class="banner-btn">Reload</button>
+      </div>
+    </main>
+
+    <nav class="action-bar" aria-label="Game controls">
+      <div class="action-group">
+        <button id="undoBtn" type="button" class="ctrl-btn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 1 2.3 5.7"/></svg>
+          <span id="undoLabel">Undo</span>
+        </button>
+        <button id="hintBtn" type="button" class="ctrl-btn primary-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="5"/><path d="M10 15h4M10.5 18.5h3M12 2v1.5M4.5 10H6M18 10h1.5"/></svg>
+          <span id="hintLabel">Hint</span>
+        </button>
+        <button id="shuffleBtn" type="button" class="ctrl-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span id="shuffleLabel">Shuffle</span>
+        </button>
+      </div>
+      <button id="newGameBtn" type="button" class="ctrl-btn new-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span id="newGameLabel">New</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-section lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </section>
+
+    <section class="dialog-section">
+      <h3 id="settingsHeading">Display &amp; Play</h3>
+      <div class="setting-list">
+        <label class="toggle-row">
+          <span id="optHighlightLabel">Highlight free tiles</span>
+          <input id="optHighlight" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span id="optIndexLabel">Corner numerals</span>
+          <input id="optIndex" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span id="optLargePrintLabel">Large print characters</span>
+          <input id="optLargePrint" type="checkbox">
+        </label>
+        <label class="toggle-row">
+          <span id="optSoundLabel">Sound effects</span>
+          <input id="optSound" type="checkbox" checked>
+        </label>
+        <label class="select-row">
+          <span id="optThemeLabel">Table cloth</span>
+          <select id="optTheme">
+            <option value="jade">Jade</option>
+            <option value="walnut">Walnut</option>
+            <option value="linen">Linen</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="dialog-section">
+      <h3 id="howToHeading">How to Play</h3>
+      <div id="howToBody" class="guide-copy"></div>
+    </section>
+
+    <section class="dialog-section">
+      <h3 id="statsHeading">Records &amp; Backup</h3>
+      <div class="stats-summary" id="statsSummary"></div>
+      <div class="backup-row">
+        <button id="exportBackupBtn" type="button" class="dialog-btn">Export JSON</button>
+        <button id="importBackupBtn" type="button" class="dialog-btn">Import JSON</button>
+        <button id="sharePuzzleBtn" type="button" class="dialog-btn">Share Deal</button>
+        <input id="importBackupFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p id="backupNote" class="muted-note"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="mahjong-solitaire.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=mahjong-solitaire&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="winDialog" aria-labelledby="winTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="winTitle">Board Cleared!</h2>
+      <button id="winClose" aria-label="Close">×</button>
+    </form>
+    <p id="winSub" class="win-sub"></p>
+    <div id="winStats" class="win-stats"></div>
+    <div class="win-actions">
+      <button id="winShareBtn" type="button" class="dialog-btn">Share Result</button>
+      <button id="winReplayBtn" type="button" class="dialog-btn">Play Again</button>
+      <button id="winNextBtn" type="button" class="dialog-btn primary-btn">Next Layout</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmTitle">Start a new deal?</h2>
+      <button id="confirmClose" aria-label="Close">×</button>
+    </form>
+    <p id="confirmBody"></p>
+    <div class="confirm-actions">
+      <button id="confirmCancelBtn" type="button" class="dialog-btn">Keep Playing</button>
+      <button id="confirmOkBtn" type="button" class="dialog-btn danger-btn">Start New</button>
+    </div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
