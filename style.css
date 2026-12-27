@@ -45,6 +45,7 @@ body[data-theme="linen"] {
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
 html, body {
   margin: 0;
   min-height: 100vh;
@@ -617,6 +618,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
   opacity: 0;
   transition: opacity 0.16s ease;
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 #toast.has-action { pointer-events: auto; }
 
 #toast:popover-open,
